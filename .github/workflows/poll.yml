@@ -1,27 +1,32 @@
+
 name: Daily Oil Price Scrape
 
 on:
   schedule:
-    - cron: '0 13,1 * * *' # Runs at 9:00 AM and 9:00 PM EST
-  workflow_dispatch: 
+    - cron: '0 13,1 * * *' # 9 AM and 9 PM Eastern (UTC-4/UTC-5 seasonally)
+  workflow_dispatch:
 
 jobs:
   scrape:
     runs-on: ubuntu-latest
+
     permissions:
       contents: write
+
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v7
         with:
-          python-version: '3.9'
+          python-version: '3.11'
+          cache: 'pip'
 
       - name: Install dependencies
         run: |
-          pip install requests beautifulsoup4
+          python -m pip install --upgrade pip
+          python -m pip install requests beautifulsoup4
 
       - name: Run scraper
         run: python scraper.py
