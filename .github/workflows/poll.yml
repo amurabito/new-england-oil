@@ -3,7 +3,7 @@ name: Daily Oil Price Scrape
 
 on:
   schedule:
-    - cron: '0 13,1 * * *' # 9 AM and 9 PM Eastern (UTC-4/UTC-5 seasonally)
+    - cron: '0 13,1 * * *' # 9 AM and 9 PM Eastern
   workflow_dispatch:
 
 jobs:
@@ -27,6 +27,11 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install requests beautifulsoup4
 
+      - name: Verify Python environment
+        run: |
+          python --version
+          python -m pip --version
+
       - name: Run scraper
         run: python scraper.py
 
@@ -35,5 +40,11 @@ jobs:
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
           git add -A
-          git commit -m "Update market data (CSV and JSON)" || exit 0
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+
+          git commit -m "Update market data (CSV and JSON)"
           git push
